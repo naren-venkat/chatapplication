@@ -1,0 +1,9 @@
+﻿{
+  "name": "classshare-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ClassShare-style room chat app with AI assistant and mini games (static demo).",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}

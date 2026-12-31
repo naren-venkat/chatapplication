@@ -1,0 +1,458 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassShare AI - Room Chat, AI Help & Games</title>
+  <meta name="description" content="A class room app to share notes, ask AI questions, and play quick learning games." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Landing / Join -->
+    <div class="landing" id="landingView">
+      <div class="landing-card">
+        <div class="brand-mark">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="eyebrow">Classroom collaboration</p>
+        <h1>Share. Ask AI. Play.</h1>
+        <p class="landing-sub">Create a room for your class to share notes and code, get instant AI help, and learn with quick games. No sign-up needed.</p>
+
+        <div class="landing-actions">
+          <button class="btn btn-primary btn-lg" id="createRoomBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Create a room
+          </button>
+          <div class="divider"><span>or join with a code</span></div>
+          <div class="join-row">
+            <input id="joinCodeInput" class="input input-lg" type="text" maxlength="10" placeholder="Enter room code (e.g. ABC123)" autocomplete="off" spellcheck="false" />
+            <button class="btn btn-secondary btn-lg" id="joinRoomBtn">Join</button>
+          </div>
+          <p class="form-error" id="joinError" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="feature-pills">
+          <span class="pill"><span class="pill-dot"></span>Live room chat</span>
+          <span class="pill"><span class="pill-dot ai"></span>AI Q&A assistant</span>
+          <span class="pill"><span class="pill-dot game"></span>Mini games</span>
+        </div>
+        <p class="landing-note">Host approval is required before others can enter. After deploying, share the room link.</p>
+      </div>
+      <p class="landing-foot">Demo mode: data is stored in this browser. Deploy this folder to get a public link (see README for global real-time sync notes).</p>
+    </div>
+
+    <!-- Waiting for admission -->
+    <div class="waiting hidden" id="waitingView">
+      <div class="landing-card waiting-card">
+        <div class="brand-mark waiting-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <p class="eyebrow">Room <span id="waitingRoomCode">------</span></p>
+        <h1 id="waitingTitle">Waiting for host approval</h1>
+        <p class="landing-sub" id="waitingMessage">Your request to join this room was sent. The host needs to admit you before you can enter.</p>
+        <div class="waiting-name-row">
+          <span class="waiting-name-label">Joining as <strong id="waitingNameDisplay">You</strong></span>
+          <button class="link-btn" id="waitingChangeNameBtn" type="button">change name</button>
+        </div>
+        <div class="waiting-status" id="waitingStatus">
+          <span class="waiting-spinner" aria-hidden="true"></span>
+          <span id="waitingStatusText">Request pending...</span>
+        </div>
+        <div class="landing-actions waiting-actions">
+          <button class="btn btn-secondary btn-lg" id="cancelJoinBtn" type="button">Back to home</button>
+        </div>
+      </div>
+      <p class="landing-foot">The host will see your request in the same browser session (demo mode). For cross-device approvals, a backend is needed.</p>
+    </div>
+
+    <!-- Room View -->
+    <div class="room hidden" id="roomView">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button class="icon-btn" id="backHomeBtn" title="Back to home" aria-label="Back to home">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="room-title-wrap">
+              <div class="room-title-row">
+                <span class="room-badge">ROOM</span>
+                <h2 class="room-code" id="roomCodeDisplay">------</h2>
+                <button class="copy-btn" id="copyCodeBtn" title="Copy room code">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/></svg>
+                  <span id="copyCodeText">Copy link</span>
+                </button>
+              </div>
+              <p class="room-sub" id="roomMeta">ClassShare AI room</p>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="avatar-stack" aria-label="Participants">
+              <span class="avatar" style="--av:#7c6cff">Y</span>
+              <span class="avatar" style="--av:#2fb67a">C</span>
+              <span class="avatar ai-avatar" title="AI assistant">AI</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="settingsBtn" title="Settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-2.02 0l-.16-.09a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.17a2 2 0 0 1-1 1.72l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.16-.09a2 2 0 0 1 2.02 0l.15.09a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 2.02 0l.16.09a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.17a2 2 0 0 1 1-1.72l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.16.09a2 2 0 0 1-2.02 0l-.15-.09a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+              <span class="hide-mobile">Settings</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="main-inner">
+          <!-- Admission requests (host only) -->
+          <section class="card admission-card hidden" id="admissionCard" aria-live="polite">
+            <div class="admission-header">
+              <div class="admission-title-wrap">
+                <div class="admission-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M19 8v6M16 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <h3 class="admission-title">Join requests</h3>
+                  <p class="admission-sub">People are waiting for your permission to join this room.</p>
+                </div>
+              </div>
+              <span class="tab-count" id="admissionCount">0</span>
+            </div>
+            <div class="admission-list" id="admissionList"></div>
+          </section>
+
+          <!-- Composer -->
+          <section class="card composer-card">
+            <div class="composer-top">
+              <div class="composer-user">
+                <span class="avatar avatar-lg" id="meAvatar" style="--av:#7c6cff">Y</span>
+                <div>
+                  <div class="composer-name-row">
+                    <span class="composer-name" id="meNameDisplay">You</span>
+                    <button class="link-btn" id="editNameBtn" type="button">change name</button>
+                  </div>
+                  <p class="composer-hint">Chat with friends or share something with the room.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="composer-modes" role="tablist" aria-label="Share type">
+              <button class="mode-btn active" type="button" data-compose-mode="text" aria-selected="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Text
+              </button>
+              <button class="mode-btn" type="button" data-compose-mode="code" aria-selected="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Code
+              </button>
+              <button class="mode-btn" type="button" data-compose-mode="image" aria-selected="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="m21 15-5-5L5 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Image
+              </button>
+              <button class="mode-btn" type="button" data-compose-mode="file" aria-selected="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                File
+              </button>
+              <button class="mode-btn" type="button" data-compose-mode="folder" aria-selected="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Folder
+              </button>
+            </div>
+
+            <!-- Text -->
+            <div class="compose-pane" id="compose-text">
+              <textarea id="postInput" class="textarea" rows="3" placeholder="Message your friends or share something with the room..."></textarea>
+            </div>
+
+            <!-- Code -->
+            <div class="compose-pane hidden" id="compose-code">
+              <div class="compose-code-bar">
+                <label class="label compose-inline-label" for="codeLangInput">Language (optional)</label>
+                <input id="codeLangInput" class="input input-sm" type="text" placeholder="e.g. javascript, python" maxlength="24" />
+              </div>
+              <textarea id="codeInput" class="textarea textarea-code" rows="6" placeholder="Paste or type your code here..."></textarea>
+            </div>
+
+            <!-- Image -->
+            <div class="compose-pane hidden" id="compose-image">
+              <label class="file-picker" for="imageInput">
+                <input id="imageInput" type="file" accept="image/*" multiple class="file-picker-input" />
+                <div class="file-picker-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="m21 15-5-5L5 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="file-picker-text">
+                  <span class="file-picker-title">Choose images to share</span>
+                  <span class="file-picker-sub">PNG, JPG, GIF, WEBP. Stored locally in this demo.</span>
+                </div>
+              </label>
+              <div class="file-preview-list" id="imagePreviewList"></div>
+              <input id="imageCaptionInput" class="input" type="text" placeholder="Add a caption (optional)" maxlength="200" />
+            </div>
+
+            <!-- File -->
+            <div class="compose-pane hidden" id="compose-file">
+              <label class="file-picker" for="fileInput">
+                <input id="fileInput" type="file" multiple class="file-picker-input" />
+                <div class="file-picker-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 2v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="file-picker-text">
+                  <span class="file-picker-title">Choose files to share</span>
+                  <span class="file-picker-sub">Any file type. Small files work best in this local demo.</span>
+                </div>
+              </label>
+              <div class="file-preview-list" id="filePreviewList"></div>
+              <input id="fileCaptionInput" class="input" type="text" placeholder="Add a message (optional)" maxlength="200" />
+            </div>
+
+            <!-- Folder -->
+            <div class="compose-pane hidden" id="compose-folder">
+              <label class="file-picker" for="folderInput">
+                <input id="folderInput" type="file" webkitdirectory directory multiple class="file-picker-input" />
+                <div class="file-picker-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="file-picker-text">
+                  <span class="file-picker-title">Choose a folder to share</span>
+                  <span class="file-picker-sub">Shares the folder's file list (and small files) in this local demo.</span>
+                </div>
+              </label>
+              <div class="file-preview-list" id="folderPreviewList"></div>
+              <input id="folderCaptionInput" class="input" type="text" placeholder="Add a message (optional)" maxlength="200" />
+            </div>
+
+            <div class="composer-bottom">
+              <p class="composer-tip" id="composerTip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 16v-4M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span id="composerTipText">Tip: Chat with friends here. Use <strong>@ai</strong> to ask the AI.</span>
+              </p>
+              <button class="btn btn-primary" id="postBtn" type="button">
+                <span id="postBtnText">Send</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </section>
+          <!-- Tabs -->
+          <div class="tabs" role="tablist" aria-label="Room sections">
+            <button class="tab active" role="tab" aria-selected="true" data-tab="feed" id="tab-feed">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Feed
+              <span class="tab-count" id="feedCount">0</span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="ai" id="tab-ai">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l1.9 4.3L18 8.2l-4.1 1.9L12 14l-1.9-3.9L6 8.2l4.1-1.9L12 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              Ask AI
+            </button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="games" id="tab-games">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="5" stroke="currentColor" stroke-width="2"/><path d="M8 10v4M6 12h4M16.5 11h.01M18.5 13h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Games
+            </button>
+          </div>
+
+          <!-- Feed Panel -->
+          <section class="panel" id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+            <div class="feed" id="feedList">
+              <!-- posts rendered here -->
+            </div>
+            <div class="empty-state hidden" id="feedEmpty">
+              <div class="empty-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <h3>No posts yet</h3>
+              <p>Be the first to share a note, code snippet, or question in this room.</p>
+            </div>
+          </section>
+
+          <!-- AI Panel -->
+          <section class="panel hidden" id="panel-ai" role="tabpanel" aria-labelledby="tab-ai">
+            <div class="card ai-card">
+              <div class="ai-card-header">
+                <div class="ai-card-title">
+                  <div class="ai-orb" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2l1.9 4.3L18 8.2l-4.1 1.9L12 14l-1.9-3.9L6 8.2l4.1-1.9L12 2z" fill="currentColor"/><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z" fill="currentColor"/></svg>
+                  </div>
+                  <div>
+                    <h3>Class AI Assistant</h3>
+                    <p>Ask questions about your class notes, code, or any topic.</p>
+                  </div>
+                </div>
+                <div class="ai-mode-badge" id="aiModeBadge" title="AI mode">
+                  <span class="mode-dot"></span>
+                  <span id="aiModeText">Demo mode</span>
+                </div>
+              </div>
+
+              <div class="ai-suggestions" id="aiSuggestions">
+                <button class="suggestion" data-prompt="Explain this concept in simple terms: ">Explain a concept</button>
+                <button class="suggestion" data-prompt="Help me debug this code: ">Help debug code</button>
+                <button class="suggestion" data-prompt="Give me 5 quiz questions about ">Make a quiz</button>
+                <button class="suggestion" data-prompt="Summarize these notes: ">Summarize notes</button>
+              </div>
+
+              <div class="ai-chat" id="aiChat" aria-live="polite">
+                <!-- AI messages -->
+              </div>
+
+              <div class="ai-compose">
+                <textarea id="aiInput" class="textarea ai-textarea" rows="2" placeholder="Ask the AI anything... (e.g., 'Explain recursion simply')"></textarea>
+                <div class="ai-compose-actions">
+                  <p class="ai-compose-hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send</p>
+                  <div class="ai-compose-buttons">
+                    <button class="btn btn-ghost btn-sm" id="clearAiBtn">Clear</button>
+                    <button class="btn btn-primary" id="askAiBtn">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l1.9 4.3L18 8.2l-4.1 1.9L12 14l-1.9-3.9L6 8.2l4.1-1.9L12 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                      Ask AI
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Games Panel -->
+          <section class="panel hidden" id="panel-games" role="tabpanel" aria-labelledby="tab-games">
+            <div class="games-grid">
+              <div class="card game-launch-card">
+                <div class="game-launch-icon ttt-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M7 3v18M17 3v18M3 7h18M3 17h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div class="game-launch-body">
+                  <p class="game-tag">2 players</p>
+                  <h3>Tic-Tac-Toe</h3>
+                  <p>Classic X and O. Play with a classmate on the same screen.</p>
+                </div>
+                <button class="btn btn-secondary" id="playTttBtn">Play</button>
+              </div>
+
+              <div class="card game-launch-card">
+                <div class="game-launch-icon quiz-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9a2.8 2.8 0 0 1 5.1 1.5c0 1.8-2.6 2.2-2.6 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r=".8" fill="currentColor"/></svg>
+                </div>
+                <div class="game-launch-body">
+                  <p class="game-tag">Solo / group</p>
+                  <h3>Quick Quiz</h3>
+                  <p>Test your knowledge with quick multiple-choice questions.</p>
+                </div>
+                <button class="btn btn-secondary" id="playQuizBtn">Play</button>
+              </div>
+            </div>
+
+            <!-- Tic Tac Toe -->
+            <div class="card game-card hidden" id="tttCard">
+              <div class="game-card-header">
+                <div>
+                  <p class="game-tag">2 players</p>
+                  <h3>Tic-Tac-Toe</h3>
+                </div>
+                <button class="icon-btn" id="closeTttBtn" aria-label="Close game" title="Close">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <div class="ttt-status" id="tttStatus">Player <strong>X</strong>'s turn</div>
+              <div class="ttt-board" id="tttBoard" aria-label="Tic tac toe board">
+                <button class="ttt-cell" data-cell="0" aria-label="Cell 1"></button>
+                <button class="ttt-cell" data-cell="1" aria-label="Cell 2"></button>
+                <button class="ttt-cell" data-cell="2" aria-label="Cell 3"></button>
+                <button class="ttt-cell" data-cell="3" aria-label="Cell 4"></button>
+                <button class="ttt-cell" data-cell="4" aria-label="Cell 5"></button>
+                <button class="ttt-cell" data-cell="5" aria-label="Cell 6"></button>
+                <button class="ttt-cell" data-cell="6" aria-label="Cell 7"></button>
+                <button class="ttt-cell" data-cell="7" aria-label="Cell 8"></button>
+                <button class="ttt-cell" data-cell="8" aria-label="Cell 9"></button>
+              </div>
+              <div class="ttt-footer">
+                <div class="ttt-score">
+                  <span>X: <strong id="tttScoreX">0</strong></span>
+                  <span>O: <strong id="tttScoreO">0</strong></span>
+                  <span>Draws: <strong id="tttScoreD">0</strong></span>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="tttResetBtn">New round</button>
+              </div>
+            </div>
+
+            <!-- Quiz -->
+            <div class="card game-card hidden" id="quizCard">
+              <div class="game-card-header">
+                <div>
+                  <p class="game-tag">Solo / group</p>
+                  <h3>Quick Quiz</h3>
+                </div>
+                <button class="icon-btn" id="closeQuizBtn" aria-label="Close game" title="Close">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <div class="quiz-progress">
+                <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+                <span class="quiz-progress-text" id="quizProgressText">Question 1/5</span>
+              </div>
+              <div id="quizBody">
+                <p class="quiz-question" id="quizQuestion"></p>
+                <div class="quiz-options" id="quizOptions"></div>
+                <div class="quiz-feedback hidden" id="quizFeedback"></div>
+              </div>
+              <div id="quizResult" class="quiz-result hidden">
+                <div class="quiz-result-score" id="quizResultScore">0/5</div>
+                <h4 id="quizResultTitle">Nice work!</h4>
+                <p id="quizResultMsg"></p>
+                <button class="btn btn-primary" id="quizRestartBtn">Play again</button>
+              </div>
+              <div class="quiz-footer" id="quizFooter">
+                <span class="quiz-score-label">Score: <strong id="quizScore">0</strong></span>
+                <button class="btn btn-primary btn-sm" id="quizNextBtn" disabled>Next</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="settingsTitle">Settings</h3>
+          <button class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label class="label" for="displayNameInput">Your display name</label>
+            <input id="displayNameInput" class="input" type="text" maxlength="24" placeholder="e.g. Alex" />
+          </div>
+          <hr class="modal-divider" />
+          <div class="field">
+            <label class="label" for="aiApiKeyInput">AI API key (optional)</label>
+            <input id="aiApiKeyInput" class="input" type="password" placeholder="sk-..." autocomplete="off" />
+            <p class="field-hint">Add an OpenAI-compatible API key to get real AI answers. Without a key, the app uses a built-in demo AI (works offline for common questions).</p>
+          </div>
+          <div class="field">
+            <label class="label" for="aiEndpointInput">AI endpoint (optional)</label>
+            <input id="aiEndpointInput" class="input" type="text" placeholder="https://api.openai.com/v1/chat/completions" />
+          </div>
+          <div class="field">
+            <label class="label" for="aiModelInput">AI model (optional)</label>
+            <input id="aiModelInput" class="input" type="text" placeholder="gpt-4o-mini" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" id="resetSettingsBtn">Reset</button>
+          <button class="btn btn-primary" id="saveSettingsBtn">Save settings</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+
+
