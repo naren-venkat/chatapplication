@@ -17,21 +17,32 @@ A ClassShare-style room app where classmates/friends can chat in a room, ask an 
 ## Deploy globally (share a public link)
 This is a static site (just `index.html`, `styles.css`, `app.js`), so you can deploy it easily:
 
-### Option A: Vercel (recommended)
-1. Push this folder to a GitHub repo.
-2. Go to Vercel and **Import Project** from that repo.
-3. Framework preset: **Other** (no build command needed). Output/public directory: the project root.
-4. Deploy — Vercel will give you a public URL you can share.
+### Option A: Render (Static Site)
+1. Push this folder to a GitHub repo (already done for this project).
+2. In Render, click **New +** → **Static Site**.
+3. Connect the repo `naren-venkat/chatapplication`.
+4. Use these settings:
+   - **Name:** `classshare-ai` (or any name)
+   - **Branch:** `main`
+   - **Build Command:** *(leave empty)*
+   - **Publish Directory:** `.`
+5. Click **Create Static Site**. Render will give you a public URL.
 
-### Option B: Netlify
-1. Drag-and-drop this folder into Netlify Drop, or connect a GitHub repo.
+> This repo includes a `render.yaml` blueprint (optional). You can also use **Blueprint** deploy in Render.
+
+### Option B: Vercel
+1. Import the GitHub repo in Vercel.
+2. Framework preset: **Other** (no build command needed). Output/public directory: the project root.
+3. Deploy — Vercel will give you a public URL.
+
+### Option C: Netlify
+1. Drag-and-drop this folder into Netlify Drop, or connect the GitHub repo.
 2. Build command: *(none)*. Publish directory: the project root.
 3. Netlify will give you a public URL.
 
-### Option C: GitHub Pages
-1. Push to GitHub.
-2. In repo Settings → Pages, deploy from the `main` branch (root).
-3. Share the GitHub Pages URL.
+### Option D: GitHub Pages
+1. In repo Settings → Pages, deploy from the `main` branch (root).
+2. Share the GitHub Pages URL.
 
 ## Important notes (demo/local-storage version)
 - This version stores room data in the browser's `localStorage` (no backend).
