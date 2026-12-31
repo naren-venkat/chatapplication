@@ -1,4 +1,4 @@
-﻿# ClassShare AI
+# ClassShare AI
 
 A ClassShare-style room app where classmates/friends can chat in a room, ask an AI assistant questions, and play mini games.
 

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ClassShare AI - Room chat + AI assistant + mini games
  * Static demo app. Data is stored per-room in localStorage.
  * Same-browser tabs/windows sync via BroadcastChannel + storage events.
